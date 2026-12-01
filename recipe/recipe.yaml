@@ -27,16 +27,24 @@ requirements:
     - traitlets
 
 tests:
-  - python:
-      imports:
-        - matplotlib_inline
-        - matplotlib_inline.backend_inline
-      pip_check: true
-      python_version:
-        - ${{ python_min }}.*
-        - "*"
+  # matplotlib_inline.backend_inline imports matplotlib and IPython at module
+  # level, so the import test needs both installed. They are intentionally NOT
+  # run dependencies: upstream only depends on traitlets, and ipython itself
+  # depends on matplotlib-inline, so we must not depend on either here.
+  #
+  # This is a `script` test rather than a `python` test because the v1 recipe
+  # schema does not allow extra requirements on a `python` test (only
+  # imports / pip_check / python_version). rattler-build 0.81.0 silently drops
+  # a `requirements:` block placed next to `python:`, so the test env ends up
+  # without matplotlib.
+  - script:
+      - python -c "import matplotlib_inline"
+      - python -c "import matplotlib_inline.backend_inline"
+      - pip check
     requirements:
       run:
+        - python ${{ python_min }}.*
+        - pip
         - matplotlib-base
         - ipython
 
